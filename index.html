@@ -17,7 +17,7 @@
  <button data-do="saved"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.200A4.200 4.200 0 0 1 12 7a4.200 4.200 0 0 1 8 2.200C20 15 12 20 12 20z"/></svg><span id="savedSide">Saved</span></button>
  <button class="side-ask" data-do="chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11h-9l-5 4v-4H4z"/></svg>Ask</button>
 </nav>
-<div class="concept">Design concept for Ohio Backwoods. Parks are real places; outfitters are sample listings.</div>
+<div class="concept">Design concept for Ohio Backwoods. Fictional outfitters are labeled as samples.</div>
 <main id="home">
 <section class="hero">
  <img src="images/places/brandy.jpg" alt="Brandywine Falls in golden autumn light, Cuyahoga Valley National Park" fetchpriority="high">
@@ -59,6 +59,7 @@
   <button class="btn">Search</button>
  </form>
  <div class="toggles" id="toggles"></div>
+ <div class="outing-filters" id="activityFilters" hidden></div>
  <div class="split">
   <div><p class="count" id="count" aria-live="polite"></p><div class="list" id="list"></div></div>
   <div class="mapbox"><div class="map" id="map"></div><div class="key"><span><i></i>Places to go</span><span><i class="g"></i>Gear and stays</span><span>Straight-line distances</span></div></div>
@@ -104,7 +105,12 @@
   <div class="go"><a class="btn" id="apply" href="https://ohiobackwoods.org/aws/OHBKWDS/pt/sp/join" target="_blank" rel="noopener"></a><button class="btn line" data-do="chat">Ask a question</button></div>
  </div>
  <div class="shot"><p id="pvT"></p><article class="pv" id="pv"></article></div>
-</div></section>
+</div>
+ <div class="wrap"><section class="referral-report" id="referrals" aria-labelledby="report-title">
+  <div><p class="activity-kicker">Member reporting preview</p><h3 id="report-title">Deer Creek Lodge referrals</h3><p>Actions from the Deer Creek Lake listing and its shared outing, counted in this browser.</p></div>
+  <dl id="referralCounts"></dl>
+ </section></div>
+</section>
 </main>
 
 <footer><div class="wrap">

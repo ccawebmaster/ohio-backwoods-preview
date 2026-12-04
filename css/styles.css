@@ -353,3 +353,22 @@ dialog::backdrop{background:#171824bb}
  .tabs button{border:0;background:none;height:60px;font-size:13px;font-weight:600;display:grid;place-items:center;align-content:center;gap:3px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.art img{transition:none}}
+
+/* Activity details, outing stops and local referral reporting */
+.outing-filters{padding:14px 18px;background:#f7f7fc;border:1px solid #dadbe4;border-radius:14px;margin:0 0 20px}
+.outing-filters .toggles{margin:8px 0 0}
+.paddle-guide,.saved-outing,.referral-report{padding:clamp(18px,3vw,34px);border:1px solid #dddde6;border-radius:18px;background:#f7f7fc;color:#171824}
+.paddle-guide{margin:24px 0}.paddle-guide .btn{margin-top:14px}
+.outing-stop{padding:10px 0}.outing-stop h4{font-size:1.12rem;margin:0 0 4px}
+.outing-stop p{margin:4px 0 10px}.outing-stop a,.outing-share a{font-weight:650;text-decoration:underline;text-underline-offset:.18em}
+.outing-links,.outing-share{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+#sheet .outing-body{padding-top:68px}
+.outing-stops{padding:0;list-style:none;counter-reset:stops;margin:22px 0}
+.outing-stops li{counter-increment:stops;position:relative;padding-left:44px;border-top:1px solid #dedee7}
+.outing-stops li::before{content:counter(stops);position:absolute;top:12px;left:0;background:#dcfa73;color:#171824;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-weight:bold}
+.outing-share{margin-top:18px}.outing-share label{width:100%}.outing-share input{width:100%;min-width:0}
+.saved-outing{display:grid;gap:5px;text-align:left;width:100%;margin:16px 0}
+.referral-report{margin-top:32px}.referral-report dl{display:flex;flex-wrap:wrap;gap:18px 36px;margin:18px 0 0}
+.referral-report dl div{display:grid}.referral-report dt{font-size:.9rem}.referral-report dd{order:-1;font-weight:800;font-size:1.9rem;margin:0}
+.outing-share[hidden],.outing-filters[hidden]{display:none}
+.outing-remove{display:block;margin-top:18px;padding:8px 0;text-decoration:underline;background:transparent;border:0;color:var(--soft)}

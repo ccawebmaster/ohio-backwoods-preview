@@ -29,5 +29,5 @@ const photo = (p, eager = false) => {
   const description = p.gear ? `Nearby place: ${alt}. Sample business listing.` : alt;
   return `<img src="${photoSrc(file)}" alt="${esc(description)}" loading="${eager ? 'eager' : 'lazy'}" decoding="async">`;
 };
-const photoContext = p => p.gear ? `<span class="photo-context">Nearby: ${esc(by(photoKey(p)).n)}</span>` : '';
+const photoContext = p => p.id==='deer' ? '<span class="photo-context">Tick Ridge · Deer Creek State Park</span>' : p.gear ? `<span class="photo-context">Nearby: ${esc(by(photoKey(p)).n)}</span>` : '';
 const pic = p => `<div class="art">${photo(p)}${photoContext(p)}</div>`;

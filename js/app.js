@@ -29,10 +29,28 @@ $('bAct').innerHTML=opts;$('bAct').value='Kayaking';
 ['hDist','dist'].forEach(i=>$(i).innerHTML='<option value="">Any distance</option>'+[15,25,50,100,150].map(n=>`<option value="${n}">${n} miles</option>`).join(''));
 $('towns').innerHTML=Object.keys(TOWN).map(t=>`<option value="${t}">`).join('');
 const hit=(p,a)=>!a||p.a.includes(a)||a==='Biking'&&p.a.some(x=>/Biking/.test(x));
-const search=q=>{const o=find(q.where);return{o,rows:P.filter(p=>(q.type==='all'||(q.type==='gear')===!!p.gear)&&hit(p,q.act)&&[...q.flags].every(f=>p.f.includes(f))).map(p=>({p,d:o?miles(o.c,p.c):null})).filter(r=>!o||!q.dist||r.d<=+q.dist).sort((a,b)=>o?a.d-b.d:0)};};
+// Only include activity details documented for a specific route or campsite.
+const activityFilters = {
+ Hiking: [
+  ['Easy trail', ['ash']], ['Moderate trail', ['oldman','cedar']],
+  ['1 mile or less', ['ash','oldman','cedar']], ['Paved trail', ['ash']]
+ ],
+ Kayaking: [['Public boat ramp', ['deer']], ['On-site kayak rentals', ['deer']]],
+ Camping: [
+  ['Tent sites', ['mohican']], ['RV hookups', ['deer','mohican']],
+  ['Electric sites', ['deer','mohican']], ['Pets at campsite', ['deer','mohican']]
+ ]
+};
+let filterActivity = '';
+const selectedDetails = new Set();
+const search=q=>{const o=find(q.where);return{o,rows:P.filter(p=>(q.type==='all'||(q.type==='gear')===!!p.gear)&&hit(p,q.act)&&(q!==st||[...selectedDetails].every(i=>activityFilters[q.act][i][1].includes(p.id)))&&[...q.flags].every(f=>p.f.includes(f))).map(p=>({p,d:o?miles(o.c,p.c):null})).filter(r=>!o||!q.dist||r.d<=+q.dist).sort((a,b)=>o?a.d-b.d:0)};};
 const mi=d=>d<1?'under a mile':Math.round(d)+(Math.round(d)===1?' mile':' miles');
 const render=()=>{
  $('where').value=$('hWhere').value=st.where;$('act').value=$('hAct').value=st.act;$('dist').value=$('hDist').value=st.dist;
+ if(filterActivity !== st.act){selectedDetails.clear();filterActivity=st.act;}
+ const details = activityFilters[st.act] || [];
+ $('activityFilters').hidden = !details.length;
+ $('activityFilters').innerHTML = details.length ? '<strong>'+esc(label(st.act))+' details</strong><div class="toggles">'+details.map(([name],i)=>'<button data-detail="'+i+'" aria-pressed="'+selectedDetails.has(i)+'">'+name+'</button>').join('')+'</div>' : '';
  const bad=st.where&&find(st.where)===undefined,{o,rows}=bad?{o:null,rows:[]}:search(st);
  $('toggles').innerHTML=[['all','Everything'],['place','Places to go'],['gear','Gear and stays']].map(([k,n])=>`<button data-type="${k}" aria-pressed="${st.type===k}">${n}</button>`).join('')+['free','dog','step','disc'].map(f=>`<button data-flag="${f}" aria-pressed="${st.flags.has(f)}">${FLAG[f]}</button>`).join('')+(st.where||st.act||st.dist||st.flags.size||st.type!=='all'?'<button class="clear" data-do="clear">Clear all</button>':'');
  $('count').textContent=bad?'We can’t find that spot':`${rows.length} ${rows.length===1?'match':'matches'}${st.act?' for '+label(st.act).toLowerCase():''}${o?(st.dist?` within ${st.dist} miles of `:' near ')+o.n:''}`;
@@ -48,7 +66,7 @@ const drawMap=(o,rows)=>{
  $('map').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of Ohio with ${rows.length} places">${m.svg}${over}${m.names}${pts.map(q=>Math.hypot(q.x-q.x0,q.y-q.y0)>12?`<path d="M${q.x0} ${q.y0}L${q.x} ${q.y}" stroke="#0b3b36" stroke-width="1.500"/><circle cx="${q.x0}" cy="${q.y0}" r="2.500" fill="#0b3b36"/>`:'').join('')}</svg>`+pts.map(q=>`<button class="pin${q.p.gear?' gear':''}" data-open="${q.p.id}" data-pin="${q.p.id}" style="left:${q.x/W*100}%;top:${q.y/H*100}%" aria-label="${q.p.n}" title="${q.p.n}">${q.i+1}</button>`).join('');
 };
 const go=id=>$(id).scrollIntoView();
-const run=(w,a,d)=>{Object.assign(st,{where:w,act:a,dist:d,type:'all'});st.flags.clear();render();go('explore');};
+const run=(w,a,d)=>{selectedDetails.clear();Object.assign(st,{where:w,act:a,dist:d,type:'all'});st.flags.clear();render();go('explore');};
 
 /* ---------- planner ---------- */
 const PRE={'Paddle the Darby':['g1','darby','deer'],'Hocking Hills classics':['ash','oldman','stars'],'Lake Erie island day':['g6','grooves'],'Towpath and falls':['g4','towpath','brandy']};
@@ -59,7 +77,7 @@ const drive=(a,b)=>{const d=miles(a,b)*1.25,f=(a===by('grooves').c)!==(b===by('g
 const sched=()=>{let at=540;if(plan.includes('stars')){let q=TOWN[home],need=0;for(const id of plan){if(id==='stars')break;need+=drive(q,by(id).c).m+by(id).stay;q=by(id).c;}at=Math.max(480,Math.min(690,1035-need));}let pos=TOWN[home],tot=0,car=0;const rows=plan.map(id=>{const p=by(id),v=drive(pos,p.c);if(id==='stars'&&at+v.m<1080)at=1080-v.m;at+=v.m;tot+=v.d;car+=v.m;pos=p.c;const r={p,v,at};at+=p.stay;return r;}),b=drive(pos,TOWN[home]);return{rows,end:at+b.m,tot:tot+b.d,car:car+b.m,b};};
 const dur=m=>{m=Math.round(m/5)*5;return m<60?m+' min':Math.floor(m/60)+' hr'+(m%60?' '+m%60+' min':'');};
 const renderPlan=()=>{store('plan',plan);store('home',home);const s=sched();
- $('presets').innerHTML=Object.keys(PRE).map(k=>`<button data-pre="${k}">${k}</button>`).join('');
+ $('presets').innerHTML='<button data-do="outing">Saturday Paddle</button>'+Object.keys(PRE).map(k=>`<button data-pre="${k}">${k}</button>`).join('');
  $('stops').innerHTML=plan.length?s.rows.map(({p,v,at},i)=>`<li class="stop"><time>${clock(at)}</time>${pic(p)}<div class="what"><h3><button data-open="${p.id}">${p.n}</button></h3><p>${dur(v.m)}${v.f}, stay about ${dur(p.stay)}</p></div><div class="acts"><button data-up="${i}" ${i?'':'disabled'} aria-label="Move ${p.n} earlier">↑</button><button data-cut="${i}" aria-label="Remove ${p.n}">×</button></div></li>`).join('')+`<li class="stop end"><time>${clock(s.end)}</time><div class="what"><p>Back in ${home} after ${dur(s.b.m)}${s.b.f.replace(' drive',' of driving').replace('and ferry','and the ferry')}</p></div></li>`:`<li class="stop end" style="grid-template-columns:1fr"><div class="what"><h3>Your day is wide open</h3><p>Choose a ready-made day above, or open any place and add it.</p></div></li>`;
  const cs=[TOWN[home],...plan.map(id=>by(id).c)],la=cs.map(c=>c[0]),lo=cs.map(c=>c[1]),W=620,H=520,pad=.13;
  let b=[Math.min(...la)-pad,Math.min(...lo)-pad*1.5,Math.max(...la)+pad,Math.max(...lo)+pad*1.5];if(!plan.length)b=[38.3,-84.98,42.12,-80.36];
@@ -78,10 +96,94 @@ const nearby=(p,g)=>P.filter(q=>q!==p&&!!q.gear===g).map(q=>[q,miles(p.c,q.c)]).
 const open=id=>{const p=by(id),o=find(st.where),g=nearby(p,!p.gear),h=nearby(p,!!p.gear);
  show(`${X}<div class="pic">${photo(p,true)}${photoContext(p)}</div><div class="body"><h2 id="sheetH">${p.n}</h2><p class="where">${p.t}, Ohio${o?', '+mi(miles(o.c,p.c))+' from '+o.n:''}</p><p>${p.s}</p><dl class="facts"><div><dt>Good for</dt><dd>${p.a.slice(0,3).map(label).join(', ')}</dd></div><div><dt>${p.gear?'Offers':'Allow'}</dt><dd>${p.gear?p.tip:'About '+dur(p.stay)}</dd></div>${p.f.length?`<div><dt>Good to know</dt><dd>${p.f.map(f=>FLAG[f]).join(', ')}</dd></div>`:''}${p.gear?'':`<div><dt>Local tip</dt><dd>${p.tip}</dd></div>`}</dl>
  <div class="go"><button class="btn" data-add="${p.id}">Add to my day</button>${p.gear?'':`<a class="btn line" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(p.n.replace('’',"'")+', '+p.t+', Ohio')}">Directions</a>`}</div>
- ${g.length?`<h3 style="margin-top:30px">${p.gear?'Where to go with it':'Get your gear nearby'}</h3><div class="near">${g.map(q=>mini(...q)).join('')}</div>`:''}${h.length?`<h3>${p.gear?'More gear and stays':'While you’re out there'}</h3><div class="near">${h.map(q=>mini(...q)).join('')}</div>`:''}<p class="note">${p.gear?'Sample listing. A member’s own photos, links and reviews would appear here.':'Public park shown as an example. Confirm hours, fees and conditions before you go.'}</p></div>`);
+ ${p.id==='deer'?deerListing():trailDetails(p.id)}
+ ${g.length&&p.id!=='deer'?`<h3 style="margin-top:30px">${p.gear?'Where to go with it':'Get your gear nearby'}</h3><div class="near">${g.map(q=>mini(...q)).join('')}</div>`:''}${h.length?`<h3>${p.gear?'More gear and stays':'While you’re out there'}</h3><div class="near">${h.map(q=>mini(...q)).join('')}</div>`:''}<p class="note">${p.gear?'Sample listing. A member’s own photos, links and reviews would appear here.':'Public park shown as an example. Confirm hours, fees and conditions before you go.'}</p></div>`);
+ if(id==='deer'){
+  const directions=sheet.querySelector('[data-add]').parentElement.querySelector('a');
+  directions.href=lodgeDirections;
+  directions.textContent='Lodge directions';
+  directions.dataset.referral='directions';
+ }
  const hb=document.createElement('div');hb.innerHTML=heart(p.id,p.n);hb.firstChild.style.right='68px';hb.firstChild.style.top='14px';sheet.querySelector('.pic').append(hb.firstChild);};
-const showSaved=()=>{const a=[...saved].map(by).filter(Boolean),e=EV.filter(v=>saved.has(v.id));show(`${X}<div class="body" style="padding-top:70px"><h2 id="sheetH">Saved</h2><p class="lead">${a.length+e.length?'Kept on this device. With an account, they’d follow you to your phone.':'Tap a heart on any place or event and it will wait for you here.'}</p>${a.length?`<div class="near" style="margin-top:22px">${a.map(p=>mini(p)).join('')}</div>`:''}${e.map(v=>`<p style="padding:8px 0"><a href="${v.u}" target="_blank" rel="noopener"><b>${v.n}</b></a>, ${v.d}</p>`).join('')}</div>`);};
+const showSaved=()=>{const a=[...saved].map(by).filter(Boolean),e=EV.filter(v=>saved.has(v.id));show(`${X}<div class="body" style="padding-top:70px"><h2 id="sheetH">Saved</h2>${saved.has('saturday-paddle')?'<button class="saved-outing" data-do="outing"><b>Saturday Paddle</b><span>Deer Creek Lodge rentals · Deer Creek Lake launch →</span></button>':''}<p class="lead">${a.length+e.length||saved.has('saturday-paddle')?'Kept on this device. With an account, they’d follow you to your phone.':'Tap a heart on any place or event and it will wait for you here.'}</p>${a.length?`<div class="near" style="margin-top:22px">${a.map(p=>mini(p)).join('')}</div>`:''}${e.map(v=>`<p style="padding:8px 0"><a href="${v.u}" target="_blank" rel="noopener"><b>${v.n}</b></a>, ${v.d}</p>`).join('')}</div>`);};
 const login=()=>show(`${X}<div class="body" style="padding-top:70px"><h2 id="sheetH">Member login</h2><p class="lead">Members keep using the account they already have. Update a listing, renew, post an event or a job.</p><div class="go"><a class="btn" href="${OB}sp/profile" target="_blank" rel="noopener">Open the member portal</a></div><p class="note" style="margin-top:22px">Opens the current Ohio Backwoods portal.</p></div>`);
+
+/* ---------- Deer Creek outing ---------- */
+const lodgeSite = 'https://www.deercreekparklodge.com/things-to-do/marina';
+const parkSite = 'https://ohiodnr.gov/go-and-do/plan-a-visit/find-a-property/';
+const lodgeDirections = 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent('Deer Creek State Park Lodge, 22300 State Park Road 20, Mount Sterling, OH 43143');
+const referralNames = {website:'Rental site clicks', directions:'Directions opened', phone:'Call taps'};
+
+function renderReferrals(){
+ const counts=store('deer-referrals')||{};
+ $('referralCounts').innerHTML=Object.entries(referralNames).map(([key,name])=>
+  `<div><dt>${name}</dt><dd>${Number(counts[key])||0}</dd></div>`).join('');
+}
+
+function recordReferral(key){
+ if(!Object.hasOwn(referralNames,key))return;
+ const counts=store('deer-referrals')||{};
+ counts[key]=(Number(counts[key])||0)+1;
+ store('deer-referrals',counts);
+ renderReferrals();
+}
+
+function rentalStop(){
+ return `<div class="outing-stop"><h4>Pick up a kayak at Deer Creek Lodge</h4>
+  <p>22300 State Park Road 20, Mount Sterling, OH 43143</p>
+  <p>The lodge lists single kayaks at $15 per hour on weekdays and $20 on weekends, with a $75 refundable deposit. Call ahead for availability and launch assistance.</p>
+  <div class="outing-links"><a data-referral="website" href="${lodgeSite}" target="_blank" rel="noopener">Rental rates and hours ↗</a>
+  <a data-referral="directions" href="${lodgeDirections}" target="_blank" rel="noopener">Lodge directions ↗</a>
+  <a data-referral="phone" href="tel:+17408692020">Call the lodge</a></div>
+  <p class="note">The lodge has accessible parking. Call about the lawn route and getting into a kayak.
+  <a href="https://www.deercreekparklodge.com/accessibility" target="_blank" rel="noopener">Lodge accessibility ↗</a></p></div>`;
+}
+
+function launchStop(){
+ return `<div class="outing-stop"><h4>Launch onto Deer Creek Lake</h4>
+  <p>Walk to the back lawn of the lodge with your rental. Bringing your own boat? The state park also has two public launch ramps.</p>
+  <a href="${parkSite}deer-creek-state-park" target="_blank" rel="noopener">Park map and visitor information ↗</a></div>`;
+}
+
+function deerListing(){
+ return `<section class="paddle-guide"><p class="activity-kicker">Kayaking at Deer Creek</p>
+  <h3>From the lodge to the lake</h3>${rentalStop()}${launchStop()}
+  <button class="btn dark" data-do="saveOuting">${saved.has('saturday-paddle')?'Open saved outing':'Save both stops to a plan'}</button></section>
+  <p class="note">Staying overnight? Electric and full-hookup sites allow pets. Water service changes off-season.
+  <a href="${parkSite}deer-creek-state-park-campground" target="_blank" rel="noopener">Campground details</a></p>`;
+}
+
+function trailDetails(id){
+ const trails={ash:'The paved Ash Cave Gorge Trail is an easy quarter mile. The rim trail is a separate, moderate route.',oldman:'The park rates the one-mile Old Man’s Cave trail as moderate.',cedar:'The one-mile Cedar Falls trail is rated moderate.'};
+ if(id==='mohican')return `<p class="note"><a href="${parkSite}mohican-state-park-campground" target="_blank" rel="noopener">Check tent sites and campground details ↗</a></p>`;
+ return trails[id]?`<p class="outing-stop">${trails[id]} <a href="${parkSite}hocking-hills-state-park" target="_blank" rel="noopener">Official trail guide ↗</a></p>`:'';
+}
+
+function saveOuting(){
+ saved.add('saturday-paddle');store('saved',[...saved]);marks();showOuting();
+}
+
+function showOuting(){
+ const kept=saved.has('saturday-paddle');
+ show(`${X}<div class="body outing-body"><p class="activity-kicker">Circleville · Kayaking · 2 stops</p>
+  <h2 id="sheetH">Saturday Paddle</h2><p class="lead">A day on Deer Creek Lake, starting from ZIP 43113.</p>
+  <ol class="outing-stops"><li>${rentalStop()}</li><li>${launchStop()}</li></ol>
+  <div class="go"><button class="btn dark" data-do="shareOuting">Share plan</button>
+  ${kept?'<button class="btn line" data-do="saved">View saved outings</button>':'<button class="btn line" data-do="saveOuting">Save both stops</button>'}</div>
+  <div id="outingShare" class="outing-share" hidden></div>
+  ${kept?'<button class="outing-remove" data-do="removeOuting">Remove from saved</button>':''}</div>`);
+}
+
+async function shareOuting(){
+ const url='https://ccawebmaster.github.io/ohio-backwoods-preview/#saturday-paddle';
+ const panel=$('outingShare');
+ panel.hidden=false;
+ panel.innerHTML=`<label>Link to both stops<input type="url" readonly value="${url}"></label>
+  <a href="mailto:?subject=Saturday%20Paddle%20at%20Deer%20Creek&amp;body=${encodeURIComponent(url)}">Open an email draft</a>
+  <span role="status"></span>`;
+ try{await navigator.clipboard.writeText(url);panel.querySelector('[role=status]').textContent='Link copied.';}
+ catch{const field=panel.querySelector('input');field.focus();field.select();}
+}
 
 /* ---------- business preview ---------- */
 let tier='enhanced';
@@ -137,9 +239,14 @@ const sectionSeen=new IntersectionObserver(entries=>entries.forEach(e=>{
 }),{rootMargin:'-45% 0px -55% 0px'});
 sideLinks.forEach(a=>sectionSeen.observe(document.querySelector(a.hash)));
 
-const DO={saved:showSaved,login,chat:()=>chat(true),chatx:()=>chat(false),x:()=>sheet.close(),clear:()=>{Object.assign(st,{where:'',act:'',dist:'',type:'all'});st.flags.clear();render();},full:()=>{full=true;render();},wider:()=>{st.dist='150';render();},
+function removeOuting(){
+ saved.delete('saturday-paddle');store('saved',[...saved]);marks();showSaved();
+}
+const DO={removeOuting,outing:showOuting,saveOuting,shareOuting,saved:showSaved,login,chat:()=>chat(true),chatx:()=>chat(false),x:()=>sheet.close(),clear:()=>{Object.assign(st,{where:'',act:'',dist:'',type:'all'});st.flags.clear();render();},full:()=>{full=true;render();},wider:()=>{st.dist='150';render();},
  copy:()=>{const s=sched(),t=['My Ohio Backwoods day, starting in '+home,...s.rows.map(r=>clock(r.at)+'  '+r.p.n+', '+r.p.t),clock(s.end)+'  Back in '+home].join('\n');Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>toast('Plan copied')).catch(()=>toast('Copying is blocked in this browser'));}};
 document.addEventListener('click',e=>{
+ const referral=e.target.closest('[data-referral]');
+ if(referral)recordReferral(referral.dataset.referral);
  if(e.target===sheet)return sheet.close();
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.heart){const on=!saved.has(d.heart);on?saved.add(d.heart):saved.delete(d.heart);store('saved',[...saved]);marks();toast(on?'Saved':'Removed from saved');}
@@ -151,6 +258,11 @@ document.addEventListener('click',e=>{
  else if(d.act)run('',d.act,'');
  else if(d.kind){if(d.kind==='all'&&$('activity-search').value.trim())$('activity-search').value='';else{activityKind=d.kind;$('activity-search').value='';}renderActivities();}
  else if(d.season){season=d.season;seasons();}
+ else if(d.detail!==undefined){
+  const i=Number(d.detail);
+  selectedDetails.has(i)?selectedDetails.delete(i):selectedDetails.add(i);
+  render();
+ }
  else if(d.type){st.type=d.type;render();}
  else if(d.flag){st.flags.has(d.flag)?st.flags.delete(d.flag):st.flags.add(d.flag);render();}
  else if(d.pre){plan=[...PRE[d.pre]];home=HOME[d.pre]||'Columbus';renderPlan();}
@@ -167,5 +279,8 @@ $('act').onchange=$('dist').onchange=()=>$('bar').requestSubmit();
 $('activity-search').addEventListener('input',renderActivities);
 $('chatForm').onsubmit=e=>{e.preventDefault();send($('msg').value);$('msg').value='';};
 ['bName','bTown','bAct','staff'].forEach(i=>$(i).addEventListener('input',biz));
-seasons();render();renderPlan();biz();marks();
+seasons();render();renderPlan();biz();marks();renderReferrals();
+const readSharedOuting=()=>{if(location.hash==='#saturday-paddle')showOuting();};
+readSharedOuting();
+window.addEventListener('hashchange',readSharedOuting);
 }
