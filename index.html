@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ohio Backwoods Concept</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<nav class="side" aria-label="Main">
+ <a class="side-brand" href="#home"><img src="images/logo.png" alt="Ohio Backwoods home"></a>
+ <a href="#explore"><svg viewBox="0 0 24 24"><path d="M9 4 3 6.500v13L9 17l6 3 6-2.500v-13L15 7zM9 4v13M15 7v13"/></svg>Explore</a>
+ <a href="#plan"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.500"/><circle cx="18" cy="6" r="2.500"/><path d="M8.500 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.500"/></svg>Plan a day</a>
+ <a href="#activities"><svg viewBox="0 0 24 24"><path d="M12 4 3 20h18zM12 12l-4 8M12 12l4 8"/></svg>Activities</a>
+ <a href="#events"><svg viewBox="0 0 24 24"><rect x="4" y="5.500" width="16" height="14.500" rx="2"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/></svg>Events</a>
+ <button data-do="saved"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.200A4.200 4.200 0 0 1 12 7a4.200 4.200 0 0 1 8 2.200C20 15 12 20 12 20z"/></svg><span id="savedSide">Saved</span></button>
+ <button class="side-ask" data-do="chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11h-9l-5 4v-4H4z"/></svg>Ask</button>
+</nav>
+<div class="concept">Design concept for Ohio Backwoods. Parks are real places; outfitters are sample listings.</div>
+<main id="home">
+<section class="hero">
+ <img src="images/places/brandy.jpg" alt="Brandywine Falls in golden autumn light, Cuyahoga Valley National Park" fetchpriority="high">
+ <header class="top">
+  <a class="brand" href="#home"><img id="logo" src="images/logo.png" alt="Ohio Backwoods home"></a>
+  <button class="btn login" data-do="login">Member login</button>
+  <a class="btn" href="#business">List your business</a>
+ </header>
+ <div class="wrap">
+  <h1>Find your next <span>Ohio adventure</span></h1>
+  <p>Trails, rivers, campgrounds and the local outfitters who can get you out there.</p>
+  <form class="find" id="heroForm">
+   <label>Where<input id="hWhere" placeholder="ZIP code or city" list="towns" autocomplete="off"></label>
+   <label>Activity<select id="hAct"></select></label>
+   <label>Distance<select id="hDist"></select></label>
+   <button class="btn">Search</button>
+  </form>
+  <div class="quick">
+   <button data-q="43113|Kayaking|50">Kayak near Circleville</button>
+   <button data-q="Logan|Hiking|25">Hike Hocking Hills</button>
+   <button data-q="Cleveland|Biking|50">Ride near Cleveland</button>
+   <button data-q="|Star Gazing|">See the stars</button>
+  </div>
+ </div>
+</section>
+<datalist id="towns"></datalist>
+
+<section class="band" id="season"><div class="wrap">
+ <div class="head"><div><h2 id="seasonH"></h2><p class="lead" id="seasonP"></p></div><div class="seasons" id="seasons" role="group" aria-label="Choose a season"></div></div>
+ <div class="posters" id="posters"></div>
+</div></section>
+
+<section class="band explore" id="explore"><div class="wrap">
+ <div class="head"><div><h2>Explore Ohio</h2><p class="lead">Enter any Ohio ZIP code to see what’s close, and who nearby rents the gear.</p></div></div>
+ <form class="bar" id="bar">
+  <label>ZIP code or city<input id="where" placeholder="Try 43113 or Athens" list="towns" autocomplete="off"></label>
+  <label>Activity<select id="act"></select></label>
+  <label>Distance<select id="dist"></select></label>
+  <button class="btn">Search</button>
+ </form>
+ <div class="toggles" id="toggles"></div>
+ <div class="split">
+  <div><p class="count" id="count" aria-live="polite"></p><div class="list" id="list"></div></div>
+  <div class="mapbox"><div class="map" id="map"></div><div class="key"><span><i></i>Places to go</span><span><i class="g"></i>Gear and stays</span><span>Straight-line distances</span></div></div>
+ </div>
+</div></section>
+
+<section class="band plan" id="plan"><div class="wrap">
+ <div class="head"><div><h2>Plan a day outdoors</h2><p class="lead">Start with a ready-made day, or add your own stops to see the route, times and driving.</p></div><div class="presets" id="presets"></div></div>
+ <div class="plan-grid"><div><ol class="stops" id="stops"></ol></div><div class="route"><div class="map" id="route"></div></div></div>
+ <dl class="sum" id="sum"></dl>
+</div></section>
+
+<section class="band" id="activities"><div class="wrap">
+ <div class="head"><div><h2 id="actH"></h2><p class="lead">Pick the kind of outing you want, or search every activity by name.</p></div></div>
+ <div class="activity-categories" id="kinds" role="group" aria-label="Activity categories">
+  <button class="activity-category" type="button" data-kind="water" aria-label="On the water, 20 activities" aria-pressed="true" aria-controls="activity-list"><img src="images/activities/boating.jpg" alt="Two people kayaking on the Cuyahoga River in Ohio" loading="lazy"><span class="activity-category-copy"><strong>On the water</strong><span data-kind-count="water"></span></span></button>
+  <button class="activity-category" type="button" data-kind="foot" aria-label="On foot, 18 activities" aria-pressed="false" aria-controls="activity-list"><img src="images/activities/hiking.jpg" alt="Two people hiking with walking sticks in Cuyahoga Valley National Park" loading="lazy"><span class="activity-category-copy"><strong>On foot</strong><span data-kind-count="foot"></span></span></button>
+  <button class="activity-category" type="button" data-kind="wheels" aria-label="Wheels, ropes and air, 14 activities" aria-pressed="false" aria-controls="activity-list"><img src="images/activities/trail-biking.jpg" alt="Mountain biker riding a wooded trail in Mohican State Park" loading="lazy"><span class="activity-category-copy"><strong>Wheels, ropes and air</strong><span data-kind-count="wheels"></span></span></button>
+  <button class="activity-category" type="button" data-kind="camp" aria-label="Camp, watch and winter, 15 activities" aria-pressed="false" aria-controls="activity-list"><img src="images/activities/camping.jpg" alt="Campers beside a tent and campfire at Burr Oak Cove Campground" loading="lazy"><span class="activity-category-copy"><strong>Camp, watch and winter</strong><span data-kind-count="camp"></span></span></button>
+ </div>
+ <div class="activity-panel">
+  <div class="activity-panel-head"><div><p class="activity-kicker">Browse activities</p><h3 id="activity-title">On the water</h3><p class="activity-meta" id="activity-meta" aria-live="polite"></p></div><label class="activity-search"><span>Search all activities</span><input id="activity-search" type="search" placeholder="Try kayaking, hiking, camping…" autocomplete="off"></label></div>
+  <ul class="activity-list" id="activity-list"></ul>
+  <div class="activity-panel-foot"><button type="button" id="activity-all" data-kind="all">View all 67 activities <span aria-hidden="true">→</span></button><p>Choose an activity to see where it happens in Ohio.</p></div>
+ </div>
+</div></section>
+
+<section class="band news" id="events"><div class="wrap">
+ <div><h2>On the calendar</h2><div id="evs"></div><a class="more" href="https://ohiobackwoods.org/aws/OHBKWDS/pt/sp/events" target="_blank" rel="noopener">See every event</a></div>
+ <div><h2>Backstories</h2><div id="stories"></div><a class="more" href="https://ohiobackwoods.org/aws/OHBKWDS/pt/sp/news" target="_blank" rel="noopener">Read all Backstories</a></div>
+</div></section>
+
+<section class="band" id="business"><div class="wrap biz">
+ <div><h2>Put your business on the map</h2><p class="lead">Type your details and watch your listing take shape. This is what people planning a trip will see.</p>
+  <div class="f">
+   <label class="full">Business name<input id="bName" value="Redbud Paddle Rentals" maxlength="48"></label>
+   <label>Town<input id="bTown" value="Circleville" maxlength="30"></label>
+   <label>Main activity<select id="bAct"></select></label>
+   <div class="full"><div class="two" id="tiers"><button data-tier="basic" aria-pressed="false"><b>Basic</b>The essentials</button><button data-tier="enhanced" aria-pressed="true"><b>Enhanced</b>Photos, events, reviews</button></div></div>
+   <label class="full" id="staffL">Full-time employees<select id="staff"><option value="250">1 to 5</option><option value="500">6 to 11</option><option value="750">12 to 25</option><option value="1000">More than 25</option></select></label>
+  </div>
+  <p class="price"><b id="cost"></b><span>a year, renewing on your anniversary date</span></p>
+  <div class="go"><a class="btn" id="apply" href="https://ohiobackwoods.org/aws/OHBKWDS/pt/sp/join" target="_blank" rel="noopener"></a><button class="btn line" data-do="chat">Ask a question</button></div>
+ </div>
+ <div class="shot"><p id="pvT"></p><article class="pv" id="pv"></article></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+ <div class="foot">
+  <div><img id="logo2" alt="Ohio Backwoods"><p>An online directory connecting outdoor adventurers with Ohio’s places to go and the people who supply the gear.</p></div>
+  <div><h3>Explore</h3><a href="#explore">Directory</a><a href="#plan">Plan a day</a><a href="#activities">Activities</a><a href="#events">Events</a><button class="t" id="savedTop" data-do="saved">Saved</button></div>
+  <div><h3>Get involved</h3><a href="https://ohiobackwoods.org/aws/OHBKWDS/pt/sp/ambassadors" target="_blank" rel="noopener">Become an ambassador</a><a href="https://ohiobackwoods.org/aws/OHBKWDS/pt/sp/job-board" target="_blank" rel="noopener">Job board</a><a href="https://ohiobackwoods.org/aws/OHBKWDS/pt/sp/store" target="_blank" rel="noopener">Store</a><button class="t" data-do="login">Member login</button></div>
+  <div><h3>Say hello</h3><a href="tel:+18336425937">833-642-5937</a><a href="mailto:info@OhioBackwoods.org">info@OhioBackwoods.org</a><a href="https://www.instagram.com/ohbkwds/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/profile.php?id=100065296128196" target="_blank" rel="noopener">Facebook</a><a href="https://ohiobackwoods.org/aws/OHBKWDS/pt/sp/policies" target="_blank" rel="noopener">Policies</a></div>
+ </div>
+ <p class="fine">Website concept. Place photographs are credited on the <a class="inline-link" href="photo-credits.html">photo credits and licenses page</a>. The map is drawn for this concept. Check hours, fees and conditions with each park before you go.</p>
+</div></footer>
+
+<section class="chat" id="chat" aria-label="Ask Ohio Backwoods" hidden>
+ <header><h3>Ask Ohio Backwoods</h3><p>AI assistant preview with prepared answers</p><button class="x" data-do="chatx" aria-label="Close chat">×</button></header>
+ <div id="log" aria-live="polite"></div>
+ <div class="sugg" id="sugg"></div>
+ <form id="chatForm"><input id="msg" aria-label="Your question" placeholder="Ask about places or membership" autocomplete="off"><button class="btn">Send</button></form>
+</section>
+<nav class="tabs" aria-label="Quick links">
+ <button data-go="explore"><svg viewBox="0 0 24 24"><path d="M9 4 3 6.500v13L9 17l6 3 6-2.500v-13L15 7zM9 4v13M15 7v13"/></svg>Explore</button>
+ <button data-go="plan"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.500"/><circle cx="18" cy="6" r="2.500"/><path d="M8.500 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.500"/></svg>Plan</button>
+ <button data-do="saved"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.200A4.200 4.200 0 0 1 12 7a4.200 4.200 0 0 1 8 2.200C20 15 12 20 12 20z"/></svg><span id="savedTab">Saved</span></button>
+ <button data-do="chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11h-9l-5 4v-4H4z"/></svg>Ask</button>
+</nav>
+<dialog id="sheet" aria-labelledby="sheetH"></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script src="js/data.js"></script>
+<script src="js/map.js"></script>
+<script src="js/posters.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
